@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { Editor } from '../components/Editor'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { ModelCard } from '../components/ModelCard'
 import { SearchBar } from '../components/SearchBar'
@@ -11,8 +12,7 @@ import { searchHistory } from '../lib/search'
 export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
-  const { status, modelError, target, draft, setDraft, busy, canTranslate, translate, ...app } =
-    useApp()
+  const { status, modelError, busy, canTranslate, translate, ...app } = useApp()
   const { history } = app
   const [expandedId, setExpandedId] = useState<string>()
   const [query, setQuery] = useState('')
@@ -29,10 +29,10 @@ function Home() {
     list.current?.scrollTo({ top: 0 })
   }, [newestId, query])
 
-  function submit() {
-    if (!canTranslate) return
+  async function submit() {
+    if (!canTranslate) return false
     setQuery('') // Or the search could hide the new translation.
-    translate()
+    return translate()
   }
 
   return (
@@ -74,45 +74,26 @@ function Home() {
         </ul>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          submit()
-        }}
-      >
+      <div className="composer">
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <textarea
-          aria-label="Text to translate"
-          placeholder={target === 'pt' ? 'Type in English' : 'Type in Portuguese'}
-          rows={3}
-          value={draft}
-          readOnly={busy}
-          lang={target === 'pt' ? 'en' : 'pt-BR'}
-          enterKeyHint="go"
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault()
-              submit()
-            }
-          }}
-        />
+        <Editor error={error} onTranslate={submit} />
         <div className="controls">
           <LanguageSwitch />
           <button
-            type="submit"
+            type="button"
             className="icon-button primary"
             aria-label={busy ? 'Translating…' : 'Translate'}
             disabled={!canTranslate}
+            onClick={submit}
           >
             {busy ? <span className="spinner" /> : <TranslateIcon />}
           </button>
         </div>
-      </form>
+      </div>
     </main>
   )
 }

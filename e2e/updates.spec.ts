@@ -77,11 +77,19 @@ test('Later puts off that version, not the next', async ({ page, site }) => {
 })
 
 test('waits while a text is half typed', async ({ page, site }) => {
+  const textBox = page.getByRole('button', { name: /^Text to translate/ })
+  await textBox.click()
   await page.getByLabel('Text to translate').fill('Hello')
+  await page.getByRole('button', { name: 'Close' }).click()
   site.deploy(SECOND)
   await resume(page)
   await absent(page)
+  await textBox.click()
   await page.getByLabel('Text to translate').fill('')
+  // Nor does it open over the editor.
+  await page.waitForTimeout(ABSENT_MS)
+  await expect(offer(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Close' }).click()
   await expect(offer(page)).toBeVisible()
 })
 

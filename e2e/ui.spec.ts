@@ -1,7 +1,14 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const LONG_EN = 'This is a long sentence that cannot fit on a single line of a card. '.repeat(3).trim()
 const LONG_PT = 'Esta é uma frase longa que não cabe em uma única linha de um cartão. '.repeat(3).trim()
+
+/** The box on the main screen, which opens the editor. */
+const textBox = (page: Page) => page.getByRole('button', { name: /^Text to translate/ })
+const editor = (page: Page) => page.getByRole('dialog', { name: 'Translate text' })
+const input = (page: Page) => editor(page).getByLabel('Text to translate')
+const cards = (page: Page) =>
+  page.getByRole('list', { name: 'Translations' }).getByRole('listitem')
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(
@@ -16,16 +23,95 @@ test.beforeEach(async ({ page }) => {
 
 test('asks for a model before translating', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Translation model needed' })).toBeVisible()
-  await page.getByLabel('Text to translate').fill('Hello')
+  await textBox(page).click()
+  await input(page).fill('Hello')
+  await expect(
+    editor(page).getByRole('button', { name: 'Translate', exact: true }),
+  ).toBeDisabled()
+  await expect(editor(page)).toContainText('download the translation model first')
+  await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('button', { name: 'Translate', exact: true })).toBeDisabled()
   // A draft survives a visit to Settings.
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('link', { name: 'Back' }).click()
-  await expect(page.getByLabel('Text to translate')).toHaveValue('Hello')
+  await expect(textBox(page)).toContainText('Hello')
+})
+
+test.describe('with a model', () => {
+  test.beforeEach(async ({ page }) => {
+    // Stands in for the 240 MB of models: answers in capitals after a moment, and fails on "fail".
+    await page.addInitScript(() => {
+      class FakeWorker {
+        onmessage?: (event: { data: unknown }) => void
+        postMessage({ id, request }: { id: number; request: { type: string; text?: string } }) {
+          const { type, text } = request
+          const data =
+            text === 'fail'
+              ? { id, type: 'error', message: 'It failed.' }
+              : { id, type: 'done', value: type === 'translate' ? text!.toUpperCase() : true }
+          setTimeout(() => this.onmessage?.({ data }), type === 'translate' ? 500 : 0)
+        }
+        terminate() {}
+      }
+      Object.assign(window, { Worker: FakeWorker })
+    })
+    await page.reload()
+  })
+
+  test('translates in the full-screen editor', async ({ page }) => {
+    await textBox(page).click()
+    await expect(input(page)).toBeFocused()
+    const { width, height } = page.viewportSize()!
+    const translate = editor(page).getByRole('button', { name: 'Translate', exact: true })
+    expect((await editor(page).boundingBox())!.height).toBe(height)
+    expect((await translate.boundingBox())!.width).toBe(Math.min(width, 640) - 24)
+
+    await input(page).fill('fail')
+    await translate.click()
+    await expect(editor(page).getByRole('alert')).toHaveText('It failed.')
+    await expect(input(page)).toHaveValue('fail')
+
+    await input(page).fill('Good night')
+    await translate.click()
+    await expect(editor(page).getByRole('button', { name: 'Translating…' })).toBeDisabled()
+    await expect(editor(page)).toBeHidden()
+    await expect(cards(page).first()).toContainText('GOOD NIGHT')
+    await expect(textBox(page)).toContainText('Type in English')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+  })
+
+  test('keeps the text of a closed editor, to edit or translate', async ({ page }) => {
+    await textBox(page).click()
+    await page.keyboard.type('Good')
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(editor(page)).toBeHidden()
+    await expect(textBox(page)).toContainText('Good')
+
+    // Typing carries on at the end.
+    await textBox(page).click()
+    await page.keyboard.type(' night')
+    await page.keyboard.press('Escape')
+    await expect(editor(page)).toBeHidden()
+
+    await page.getByRole('button', { name: 'Translate', exact: true }).click()
+    await expect(cards(page).first()).toContainText('GOOD NIGHT')
+    await expect(textBox(page)).toContainText('Type in English')
+  })
+
+  test('Enter translates and Shift+Enter starts a line', async ({ page }) => {
+    await textBox(page).click()
+    await page.keyboard.type('One')
+    await page.keyboard.press('Shift+Enter')
+    await page.keyboard.type('two')
+    await expect(input(page)).toHaveValue('One\ntwo')
+    await page.keyboard.press('Enter')
+    await expect(editor(page)).toBeHidden()
+    await expect(cards(page).first()).toContainText('ONE')
+  })
 })
 
 test('cards truncate, expand, swap languages and delete', async ({ page }) => {
-  const items = page.getByRole('list', { name: 'Translations' }).getByRole('listitem')
+  const items = cards(page)
   const other = items.first().locator('.other')
   const clipped = () => other.evaluate((e) => e.scrollWidth > e.clientWidth)
 
@@ -54,7 +140,7 @@ test('cards truncate, expand, swap languages and delete', async ({ page }) => {
 })
 
 test('searches translations in both languages', async ({ page }) => {
-  const items = page.getByRole('list', { name: 'Translations' }).getByRole('listitem')
+  const items = cards(page)
   const search = page.getByRole('searchbox', { name: 'Search translations' })
 
   await search.fill('dia')
@@ -117,31 +203,35 @@ test('stays above the keyboard when iOS pans the page', async ({ page, browserNa
   const bottom = (selector: string) =>
     page.locator(selector).evaluate((e) => e.getBoundingClientRect().bottom)
 
-  await page.getByLabel('Text to translate').focus()
   await expect.poll(() => bottom('.controls')).toBe(852 - 34 - 12)
+  await textBox(page).click()
+  const translate = '.editor .primary'
+  await expect.poll(() => bottom(translate)).toBe(852 - 34 - 12)
   await setViewport('resize', 472, 0)
-  expect(await bottom('.controls')).toBe(472 - 12)
+  expect(await bottom(translate)).toBe(472 - 12)
   // The pan can come after the resize.
   await setViewport('scroll', 472, 200)
-  expect(await bottom('.controls')).toBe(200 + 472 - 12)
+  expect(await bottom(translate)).toBe(200 + 472 - 12)
   // A stale offset must not move the app once the keyboard is closed.
   await setViewport('resize', 852, 24)
-  expect(await bottom('.controls')).toBe(852 - 34 - 12)
+  expect(await bottom(translate)).toBe(852 - 34 - 12)
 })
 
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 393, height: 852 } })
 
   test('searching hides the composer until the keyboard closes', async ({ page }) => {
-    const composer = page.getByLabel('Text to translate')
+    const composer = textBox(page)
     const search = page.getByRole('searchbox')
-    await composer.fill('Hello')
+    await composer.tap()
+    await input(page).fill('Hello')
+    await page.getByRole('button', { name: 'Close' }).tap()
     await search.tap()
     await expect(composer).toBeHidden()
     await search.fill('dia')
     await search.press('Enter')
     await expect(composer).toBeVisible()
-    await expect(composer).toHaveValue('Hello')
+    await expect(composer).toContainText('Hello')
     await expect(search).toHaveValue('dia')
   })
 })
