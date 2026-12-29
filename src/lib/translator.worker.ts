@@ -21,13 +21,13 @@ env.useWasmCache = false
 
 const OPTIONS = { dtype: 'q8', device: 'wasm' } as const
 
-// Only one model is kept in memory, to stay within iPhone limits.
-let loaded: { direction: Direction; translate: TranslationPipeline } | undefined
+// Models load when first needed and then stay, so changing direction is instant.
+const loaded = new Map<Direction, TranslationPipeline>()
 
 async function unload() {
-  const previous = loaded
-  loaded = undefined
-  await previous?.translate.dispose()
+  const models = [...loaded.values()]
+  loaded.clear()
+  await Promise.all(models.map((model) => model.dispose()))
 }
 
 async function refuseFetch(): Promise<never> {
@@ -35,8 +35,8 @@ async function refuseFetch(): Promise<never> {
 }
 
 async function load(direction: Direction, onProgress?: (fraction: number) => void) {
-  if (loaded?.direction === direction) return loaded.translate
-  await unload()
+  const ready = loaded.get(direction)
+  if (ready) return ready
   const { id, revision } = MODELS[direction]
   const translate = await pipeline('translation', id, {
     ...OPTIONS,
@@ -47,7 +47,7 @@ async function load(direction: Direction, onProgress?: (fraction: number) => voi
       if (event.status === 'progress_total') onProgress?.(event.progress / 100)
     },
   })
-  loaded = { direction, translate }
+  loaded.set(direction, translate)
   return translate
 }
 
@@ -70,6 +70,7 @@ async function download(report: (fraction: number) => void) {
     await unload()
     await load(direction, (fraction) => report((i + fraction) / DIRECTIONS.length))
   }
+  await unload()
 }
 
 async function remove() {
