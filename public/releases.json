@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-29",
+    "notes": {
+      "new": [
+        "Just type: the app detects English or Portuguese and sets the direction for you."
+      ],
+      "improved": [
+        "Changing direction no longer makes you wait once both languages have been used.",
+        "Each card keeps showing its own translation when you swap languages."
+      ],
+      "fixed": []
+    }
+  },
+  {
     "version": "0.3.1",
     "date": "2026-12-29",
     "notes": {

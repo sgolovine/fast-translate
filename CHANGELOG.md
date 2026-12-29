@@ -2,6 +2,25 @@
 
 The technical changelog: every commit, by release. `pnpm release` writes it, so don't edit it by hand. What users read is in `public/releases.json`; see [changelog/README.md](changelog/README.md).
 
+## 0.4.0 (2026-12-29)
+
+### Features
+
+- feat(ui): switch direction to match the typed language (a24a22f)
+- feat(detect): tell English from Portuguese on the device (f30c5a5)
+
+### Fixes
+
+- fix(ui): keep a translation error when detection runs late (4f6cbb2)
+
+### Performance
+
+- perf(translator): keep both models loaded after first use (d84d839)
+
+### Tests
+
+- test(ui): cover language detection and swapping by hand (bb32723)
+
 ## 0.3.1 (2026-12-29)
 
 ### Features
