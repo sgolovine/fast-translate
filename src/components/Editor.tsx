@@ -14,7 +14,7 @@ export function Editor({ error, onTranslate }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const lang = target === 'pt' ? 'en' : 'pt-BR'
-  const placeholder = target === 'pt' ? 'Type in English' : 'Type in Portuguese'
+  const placeholder = 'Type in English or Portuguese'
 
   function open() {
     setError('')

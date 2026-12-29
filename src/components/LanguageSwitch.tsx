@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useApp } from '../lib/app-state'
 import { ArrowIcon } from './icons'
 
@@ -14,14 +14,27 @@ function lookOf(part: HTMLElement): Look {
   }
 }
 
-/** Shows the direction as "from → to". Tapping it swaps the languages. */
+/** Shows the direction as "from → to". Tapping it, or typing in the other language, swaps them. */
 export function LanguageSwitch() {
-  const { target, changeTarget } = useApp()
+  const { target, swapLanguages, history } = useApp()
+  // Follows `target` one render later, to measure the parts before they move.
+  const [shown, setShown] = useState(target)
   const button = useRef<HTMLButtonElement>(null)
-  // Set by a tap only, so restoring the saved direction on launch doesn't animate.
+  // The saved direction comes with the history. Restoring it on launch doesn't animate.
+  const restored = useRef(false)
   const before = useRef<Look[]>(null)
 
   const parts = () => [...button.current!.children] as HTMLElement[]
+
+  useLayoutEffect(() => {
+    if (target === shown) return
+    if (restored.current) before.current = parts().map(lookOf)
+    setShown(target)
+  }, [target])
+
+  useEffect(() => {
+    restored.current = history !== undefined
+  }, [history])
 
   // The words differ in width, so everything slides from its measured old place.
   useLayoutEffect(() => {
@@ -39,20 +52,17 @@ export function LanguageSwitch() {
       }
       part.animate([start, {}], { duration: 280, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' })
     })
-  }, [target])
+  }, [shown])
 
   return (
     <button
       ref={button}
       type="button"
       className="switch"
-      data-target={target}
+      data-target={shown}
       aria-label={target === 'pt' ? 'English to Portuguese' : 'Portuguese to English'}
       title="Swap languages"
-      onClick={() => {
-        before.current = parts().map(lookOf)
-        changeTarget(target === 'pt' ? 'en' : 'pt')
-      }}
+      onClick={swapLanguages}
     >
       {/* CSS puts these in order, so the elements stay put and can animate. */}
       <span className="switch-en">English</span>

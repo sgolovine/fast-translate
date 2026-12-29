@@ -1,4 +1,5 @@
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react'
+import { detectLanguage } from './detect'
 import { addEntry, loadHistory, saveHistory, type Entry } from './history'
 import type { Direction, Language } from './models'
 import { createTranslator, type Translator } from './translator'
@@ -6,6 +7,8 @@ import { createTranslator, type Translator } from './translator'
 type ModelStatus = 'checking' | 'missing' | 'downloading' | 'ready'
 
 const TARGET_KEY = 'target'
+/** How long typing must pause before the language is detected. */
+const DETECT_DELAY_MS = 600
 
 const directionTo = (target: Language): Direction => (target === 'pt' ? 'en-pt' : 'pt-en')
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -19,6 +22,8 @@ function useAppState() {
   const [offlineReady, setOfflineReady] = useState(false)
   const [target, setTarget] = useState<Language>('pt')
   const [draft, setDraft] = useState('')
+  // Set when the user swaps the languages of a draft: detection then leaves it alone.
+  const swapped = useRef(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   // Undefined until read, because the page shell is prerendered without storage.
@@ -83,6 +88,29 @@ function useAppState() {
     }
   }
 
+  function swapLanguages() {
+    swapped.current = draft.trim() !== ''
+    changeTarget(target === 'pt' ? 'en' : 'pt')
+  }
+
+  /** Points the switch away from the language of the draft, and returns the new target. */
+  function detectTarget(): Language {
+    const source = swapped.current ? undefined : detectLanguage(draft)
+    const detected = source ? (source === 'pt' ? 'en' : 'pt') : target
+    if (detected !== target) changeTarget(detected)
+    return detected
+  }
+
+  useEffect(() => {
+    if (draft.trim() === '') {
+      swapped.current = false
+      return
+    }
+    const timer = setTimeout(detectTarget, DETECT_DELAY_MS)
+    return () => clearTimeout(timer)
+    // Restarts with `target` too, or a stale one could look like a change and clear an error.
+  }, [draft, target])
+
   async function download() {
     setModelError('')
     setProgress(0)
@@ -114,12 +142,14 @@ function useAppState() {
   async function translate() {
     if (!canTranslate) return false
     const text = draft.trim()
+    const to = detectTarget() // The typing may not have paused yet.
     setBusy(true)
     setError('')
     try {
-      const result = await translator.current!.translate(directionTo(target), text)
+      const result = await translator.current!.translate(directionTo(to), text)
       const id = crypto.randomUUID()
-      const entry = target === 'pt' ? { id, en: text, pt: result } : { id, en: result, pt: text }
+      const entry: Entry =
+        to === 'pt' ? { id, en: text, pt: result, to } : { id, en: result, pt: text, to }
       updateHistory(addEntry(latestHistory.current, entry))
       setDraft('')
       return true
@@ -139,7 +169,7 @@ function useAppState() {
     download,
     clearModel,
     target,
-    changeTarget,
+    swapLanguages,
     draft,
     setDraft,
     busy,

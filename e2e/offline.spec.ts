@@ -52,12 +52,12 @@ test('downloads once, then translates both ways offline', async ({ page, context
   await page.goto('/')
 
   await check(page, EN_PT)
-  await page.getByRole('button', { name: 'English to Portuguese' }).click()
-  await expect(cards(page).last().locator('.selected')).toHaveText(EN_PT[0][0])
+  await expect(page.getByRole('button', { name: 'English to Portuguese' })).toBeVisible()
+  // Typing Portuguese changes the direction.
   await check(page, PT_EN)
   await expect(page.getByRole('alert')).toHaveCount(0)
 
-  // History and the chosen language survive a restart.
+  // History and the last direction survive a restart.
   await page.reload()
   await expect(cards(page)).toHaveCount(EN_PT.length + PT_EN.length)
   await expect(page.getByRole('button', { name: 'Portuguese to English' })).toBeVisible()
