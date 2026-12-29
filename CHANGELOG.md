@@ -2,6 +2,12 @@
 
 The technical changelog: every commit, by release. `pnpm release` writes it, so don't edit it by hand. What users read is in `public/releases.json`; see [changelog/README.md](changelog/README.md).
 
+## 0.2.1 (2026-12-29)
+
+### Fixes
+
+- fix(ui): keep the input above the iOS keyboard and even out its spacing (3ad47e4)
+
 ## 0.2.0 (2026-12-29)
 
 ### Features

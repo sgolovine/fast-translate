@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.2.1",
+    "date": "2026-12-29",
+    "notes": {
+      "new": [],
+      "improved": [
+        "More room between the text box and the buttons below it, and less above the keyboard."
+      ],
+      "fixed": [
+        "The text box no longer slides off screen when the keyboard opens."
+      ]
+    }
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-29",
     "notes": {
