@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "version": "0.2.0",
+    "date": "2026-12-29",
+    "notes": {
+      "new": [
+        "Translate between English and Brazilian Portuguese, even offline.",
+        "See what's new, and choose when to update, as soon as a new version is ready."
+      ],
+      "improved": [],
+      "fixed": []
+    }
+  }
+]
