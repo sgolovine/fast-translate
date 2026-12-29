@@ -1,9 +1,14 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ModelCard } from '../components/ModelCard'
+import { UpdateSheet } from '../components/UpdateSheet'
+import { useOfferUpdate, useWorking } from '../components/Updates'
 import { BackIcon } from '../components/icons'
 import { useApp } from '../lib/app-state'
-import { checkForUpdate, restartToUpdate } from '../lib/updates'
+import { checkForUpdate } from '../lib/update/check.ts'
+import { APP_VERSION } from '../lib/update/const.ts'
+import { loadNotes } from '../lib/update/news.ts'
+import type { UpdateNews } from '../lib/update/types.ts'
 
 export const Route = createFileRoute('/settings')({ component: Settings })
 
@@ -24,55 +29,74 @@ function Settings() {
   )
 }
 
-type Update = 'idle' | 'checking' | 'current' | 'available' | 'restarting'
+const NOTES_FAILED = "Couldn't load the notes. Check your connection and try again."
+const CHECK_FAILED = "Couldn't check for updates. Check your connection and try again."
 
 function Info() {
-  const { status, busy } = useApp()
-  const [update, setUpdate] = useState<Update>('idle')
+  const offerUpdate = useOfferUpdate()
+  const working = useWorking()
+  const [loading, setLoading] = useState<'check' | 'notes'>()
+  const [current, setCurrent] = useState(false)
   const [error, setError] = useState('')
+  const [news, setNews] = useState<UpdateNews | null>(null)
+  const [open, setOpen] = useState(false)
+  // Neither sheet may open over a page the user has moved on to.
+  const left = useRef(false)
+  useEffect(() => {
+    left.current = false
+    return () => {
+      left.current = true
+    }
+  }, [])
+
+  function start(what: 'check' | 'notes') {
+    setLoading(what)
+    setCurrent(false)
+    setError('')
+  }
 
   async function check() {
-    setUpdate('checking')
-    setError('')
-    try {
-      setUpdate((await checkForUpdate()) ? 'available' : 'current')
-    } catch (e) {
-      setUpdate('idle')
-      setError(e instanceof Error ? e.message : String(e))
-    }
+    start('check')
+    const found = await checkForUpdate()
+    if (left.current) return
+    setLoading(undefined)
+    setCurrent(found === 'current')
+    if (found === 'failed') setError(CHECK_FAILED)
+    if (found === 'ready') offerUpdate()
   }
 
-  function restart() {
-    setUpdate('restarting')
-    restartToUpdate()
+  async function showNotes() {
+    start('notes')
+    const loaded = await loadNotes()
+    if (left.current) return
+    setLoading(undefined)
+    if (!loaded) return setError(NOTES_FAILED)
+    setNews(loaded)
+    setOpen(true)
   }
-
-  const updateReady = update === 'available' || update === 'restarting'
-  // Restarting would cut off a running download or translation.
-  const working = busy || status === 'downloading'
 
   return (
     <section className="card" aria-labelledby="info">
       <h2 id="info">Info</h2>
-      <p>Version {__APP_VERSION__}</p>
-      <p role="status">
-        {update === 'current' && "You're up to date."}
-        {updateReady && 'An update is available.'}
+      <p>
+        Version {APP_VERSION} ({__APP_COMMIT__})
       </p>
+      <p role="status">{current && "You're up to date."}</p>
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
-      {updateReady ? (
-        <button className="primary" onClick={restart} disabled={working || update === 'restarting'}>
-          Restart to update
+      <div className="buttons">
+        <button onClick={showNotes} disabled={loading !== undefined}>
+          What's new
         </button>
-      ) : (
-        <button onClick={check} disabled={update === 'checking' || !import.meta.env.PROD}>
-          {update === 'checking' ? 'Checking…' : 'Check for update'}
+        {/* An update ends in a reload, which would cut off a download or translation. */}
+        <button onClick={check} disabled={loading !== undefined || working}>
+          {loading === 'check' ? 'Checking…' : 'Check for update'}
         </button>
-      )}
+      </div>
+      <UpdateSheet open={open} current={APP_VERSION} news={news} onClose={() => setOpen(false)} />
     </section>
   )
 }

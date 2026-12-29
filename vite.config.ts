@@ -15,7 +15,10 @@ function commit() {
 }
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(`${version} (${commit()})`) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify(commit()),
+  },
   server: {
     port: 3000,
     // Same isolation headers as public/_headers, required for WASM threads.
