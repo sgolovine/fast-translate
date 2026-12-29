@@ -19,6 +19,7 @@
     "@huggingface/transformers": "4.4.0",
     "@tanstack/react-router": "^1.172.1",
     "@tanstack/react-start": "^1.170.3",
+    "fuzzysort": "^4.1.0",
     "onnxruntime-web": "1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

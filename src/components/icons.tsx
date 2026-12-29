@@ -26,6 +26,12 @@ export const SettingsIcon = () => (
   </Icon>
 )
 
+export const BackIcon = () => (
+  <Icon>
+    <path d="m15 5-7 7 7 7" />
+  </Icon>
+)
+
 export const TranslateIcon = () => (
   <Icon>
     <path d="M12 19V5M5 12l7-7 7 7" />
@@ -35,5 +41,18 @@ export const TranslateIcon = () => (
 export const ArrowIcon = () => (
   <Icon>
     <path d="M5 12h14M12 5l7 7-7 7" />
+  </Icon>
+)
+
+export const SearchIcon = () => (
+  <Icon>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </Icon>
+)
+
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 )
