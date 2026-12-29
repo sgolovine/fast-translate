@@ -2,6 +2,16 @@
 
 The technical changelog: every commit, by release. `pnpm release` writes it, so don't edit it by hand. What users read is in `public/releases.json`; see [changelog/README.md](changelog/README.md).
 
+## 0.3.1 (2026-12-29)
+
+### Features
+
+- feat(ui): type in a full-screen editor opened from the text box (03f2829)
+
+### Tests
+
+- test(ui): cover the full-screen editor with a stand-in for the models (0e43ca4)
+
 ## 0.3.0 (2026-12-29)
 
 ### Features
