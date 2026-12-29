@@ -275,13 +275,23 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-width: 0;
   padding: 0 0.875rem;
   border-color: transparent;
   border-radius: 999px;
   background: var(--raised);
   font-weight: 600;
 }
+/* Wide fonts on a narrow phone cut the words short, not push out the button beside them. */
+.switch-en,
+.switch-pt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .switch-arrow {
+  flex-shrink: 0;
   /* Above the words, which pass behind it. */
   z-index: 1;
   display: grid;

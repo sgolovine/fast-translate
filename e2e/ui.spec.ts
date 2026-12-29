@@ -61,6 +61,9 @@ test('the controls fit a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   const fits = () => page.locator('.controls').evaluate((e) => e.scrollWidth <= e.clientWidth)
   expect(await fits()).toBe(true)
+  // Whatever the font.
+  await page.addStyleTag({ content: '.switch { letter-spacing: 0.2em }' })
+  expect(await fits()).toBe(true)
 })
 
 test('cards truncate, expand, swap languages and delete', async ({ page }) => {
