@@ -87,7 +87,7 @@ function Home() {
         )}
         <textarea
           aria-label="Text to translate"
-          placeholder={target === 'pt' ? 'Type in English' : 'Type in Portuguese'}
+          placeholder="Type in English or Portuguese"
           rows={3}
           value={draft}
           readOnly={busy}

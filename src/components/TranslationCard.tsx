@@ -5,8 +5,9 @@ import type { Entry } from '../lib/history'
 type Props = { entry: Entry; expanded: boolean; onToggle: () => void }
 
 export function TranslationCard({ entry, expanded, onToggle }: Props) {
-  const { target, deleteEntry, setError } = useApp()
+  const { deleteEntry, setError } = useApp()
   const [copied, setCopied] = useState(false)
+  const target = entry.to ?? 'pt'
   const other = target === 'en' ? 'pt' : 'en'
   const langOf = (language: 'en' | 'pt') => (language === 'pt' ? 'pt-BR' : 'en')
 

@@ -1,4 +1,12 @@
-export type Entry = { id: string; en: string; pt: string }
+import type { Language } from './models'
+
+export type Entry = {
+  id: string
+  en: string
+  pt: string
+  /** The language it was translated to. Entries from before 0.4 don't have it. */
+  to?: Language
+}
 
 const KEY = 'history'
 const LIMIT = 200
