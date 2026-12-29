@@ -1,0 +1,30 @@
+/* Placeholder styling; the real UI comes later. */
+body {
+  margin: 0;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+/* 16px stops iOS Safari zooming in on focus. */
+textarea,
+button {
+  font: inherit;
+}
+button {
+  min-height: 44px;
+}
+progress {
+  width: 100%;
+}
+output {
+  display: block;
+  min-height: 3rem;
+  white-space: pre-wrap;
+}

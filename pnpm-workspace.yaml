@@ -1,0 +1,9 @@
+minimumReleaseAgeExclude:
+  - '@huggingface/transformers@4.4.0'
+# None of these install scripts are needed: we only use the web runtime, and
+# esbuild/workerd ship prebuilt binaries as optional dependencies.
+allowBuilds:
+  esbuild: false
+  onnxruntime-node: false
+  protobufjs: false
+  workerd: false
