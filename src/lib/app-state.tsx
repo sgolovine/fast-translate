@@ -110,8 +110,9 @@ function useAppState() {
 
   const canTranslate = !busy && status === 'ready' && draft.trim() !== ''
 
+  /** Resolves to whether it worked. The draft stays when it didn't. */
   async function translate() {
-    if (!canTranslate) return
+    if (!canTranslate) return false
     const text = draft.trim()
     setBusy(true)
     setError('')
@@ -121,8 +122,10 @@ function useAppState() {
       const entry = target === 'pt' ? { id, en: text, pt: result } : { id, en: result, pt: text }
       updateHistory(addEntry(latestHistory.current, entry))
       setDraft('')
+      return true
     } catch (e) {
       setError(messageOf(e))
+      return false
     } finally {
       setBusy(false)
     }

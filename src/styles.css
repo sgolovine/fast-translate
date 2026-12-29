@@ -64,7 +64,8 @@ h2 {
 }
 
 /* Layout: only .scroll scrolls, between the header and the input area. */
-.screen {
+.screen,
+.editor {
   /* The keyboard covers the bottom inset, so take its height off the inset. */
   --keyboard: max(0px, 100dvh - var(--visible-height, 100dvh));
   position: fixed;
@@ -111,7 +112,7 @@ header .icon-button {
 .scroll > * {
   flex-shrink: 0;
 }
-form {
+.composer {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -186,7 +187,7 @@ form {
 }
 @media (pointer: coarse) {
   /* With the keyboard up, the results need the room. */
-  .screen:has(.search input:focus) form {
+  .screen:has(.search input:focus) .composer {
     display: none;
   }
 }
@@ -239,17 +240,33 @@ button:active:not(:disabled, .card-text),
   background: var(--surface);
   color: var(--text);
 }
-textarea {
-  display: block;
+/* Three lines high, whatever is in it. */
+.text-box {
+  display: flex;
+  align-items: flex-start;
   width: 100%;
+  height: calc(3lh + 1.5rem + 2px);
   padding: 0.75rem;
-  border: 1px solid var(--border);
   border-radius: 1rem;
-  background: var(--surface);
-  resize: none;
+  text-align: left;
 }
-textarea:focus-visible {
-  outline-offset: -1px; /* On the border, not in the gap to the controls. */
+.text-box-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.placeholder {
+  color: var(--muted);
+}
+@media (hover: none) and (pointer: coarse) {
+  /* Closing the editor gives it the focus back, which would highlight it after every use. */
+  .text-box:focus-visible {
+    outline: none;
+  }
 }
 input::placeholder,
 textarea::placeholder {
@@ -396,6 +413,59 @@ section.card p:empty {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* The full-screen editor. It shares its place above the keyboard with .screen. */
+.editor {
+  width: 100%;
+  max-height: none;
+  border: 0;
+  background: var(--background);
+  color: inherit;
+}
+.editor:not([open]) {
+  display: none;
+}
+/* Hides the page while the keyboard slides in or out, and beside the editor on wide screens. */
+.editor::backdrop {
+  background: var(--background);
+}
+.editor > .icon-button {
+  flex-shrink: 0;
+  align-self: flex-end;
+  margin: 0.5rem 0.75rem 0;
+}
+.editor form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+.editor textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0 0.25rem;
+  border: 0;
+  outline: none; /* It is all there is; the cursor shows the focus. */
+  background: none;
+  font-size: 2rem;
+  line-height: 1.25;
+  resize: none;
+  overscroll-behavior: contain;
+}
+.editor .primary {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
 /* The update sheet. vaul slides it in and lets it be dragged down. */
