@@ -2,6 +2,12 @@
 
 The technical changelog: every commit, by release. `pnpm release` writes it, so don't edit it by hand. What users read is in `public/releases.json`; see [changelog/README.md](changelog/README.md).
 
+## 0.4.1 (2026-12-29)
+
+### Tests
+
+- test: remove the Playwright browser tests (6aa3160)
+
 ## 0.4.0 (2026-12-29)
 
 ### Features
