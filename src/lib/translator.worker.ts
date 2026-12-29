@@ -31,7 +31,7 @@ async function unload() {
 }
 
 async function refuseFetch(): Promise<never> {
-  throw new Error('Some model files are missing. Delete the models and download them again.')
+  throw new Error('Some model files are missing. Clear the model in Settings and download it again.')
 }
 
 async function load(direction: Direction, onProgress?: (fraction: number) => void) {

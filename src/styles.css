@@ -1,30 +1,310 @@
-/* Placeholder styling; the real UI comes later. */
+:root {
+  color-scheme: light dark;
+  /* Keep --background in sync with theme-color in __root.tsx. */
+  --background: #f4f4f6;
+  --surface: #ffffff;
+  --border: #d5d5db;
+  --text: #18181b;
+  --muted: #62626b;
+  --accent: #2457d6;
+  --on-accent: #ffffff;
+  --danger: #b4232c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121214;
+    --surface: #1d1d21;
+    --border: #3a3a41;
+    --text: #f1f1f3;
+    --muted: #a3a3ad;
+    --accent: #8fb0ff;
+    --on-accent: #10204a;
+    --danger: #ff8a8a;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
+  background: var(--background);
+  color: var(--text);
   font: 16px/1.4 system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
-main {
-  max-width: 36rem;
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.25rem;
+}
+h2 {
+  font-size: 1rem;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.error {
+  color: var(--danger);
+}
+
+/* Layout: only .scroll scrolls, between the header and the input area. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: var(--visible-height, 100dvh);
+  max-width: 40rem;
   margin: 0 auto;
-  padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+header > .icon-button:last-child {
+  margin-left: auto;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+/* Let cards overflow the scroller instead of shrinking to fit it. */
+.scroll > * {
+  flex-shrink: 0;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.empty {
+  margin: auto;
+  color: var(--muted);
+}
+
+/* Controls */
+button,
 textarea {
-  box-sizing: border-box;
-  width: 100%;
+  font: inherit; /* At least 16px, or iOS Safari zooms in on focus. */
+  color: inherit;
 }
-/* 16px stops iOS Safari zooming in on focus. */
-textarea,
-button {
-  font: inherit;
+button,
+a,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 button {
   min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  cursor: pointer;
+}
+button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+button.danger {
+  color: var(--danger);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:active:not(:disabled, .card-text),
+.icon-button:active:not(:disabled) {
+  opacity: 0.7;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+}
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  resize: none;
+}
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 progress {
   width: 100%;
+  accent-color: var(--accent);
 }
-output {
+
+.switch {
+  position: relative; /* LanguageSwitch measures its parts from here. */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.switch-arrow {
+  /* Above the words, which pass behind it. */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.switch-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.switch-en,
+[data-target='en'] .switch-pt {
+  color: var(--muted);
+}
+.switch-pt,
+[data-target='en'] .switch-en {
+  color: var(--accent);
+}
+[data-target='en'] .switch-en {
+  order: 1;
+}
+[data-target='en'] .switch-pt {
+  order: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch {
+    transition: transform 140ms var(--ease-out);
+  }
+  .switch:active {
+    transform: scale(0.97);
+  }
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* Cards */
+.card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+section.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1rem;
+}
+section.card p:empty {
+  display: none;
+}
+.model-card {
+  border-color: var(--accent);
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history:empty {
+  display: none;
+}
+.card-text {
   display: block;
-  min-height: 3rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  text-align: left;
+}
+.card-text span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.other {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.selected {
+  font-size: 1.25rem;
+}
+.selected,
+[aria-expanded='true'] .other {
   white-space: pre-wrap;
+}
+[aria-expanded='false'] .other {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 1rem 0.75rem;
 }

@@ -6,7 +6,7 @@ export default defineConfig({
   // The test downloads the real models (about 240 MB).
   timeout: 5 * 60_000,
   expect: { timeout: 30_000 },
-  use: { baseURL: 'http://localhost:8788' },
+  use: { baseURL: 'http://localhost:8788', actionTimeout: 30_000 },
   webServer: {
     command: 'pnpm build && pnpm preview',
     url: 'http://localhost:8788',

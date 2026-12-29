@@ -1,8 +1,21 @@
+import { execSync } from 'node:child_process'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { version } from './package.json' with { type: 'json' }
+
+function commit() {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+  } catch {
+    return 'unknown'
+  }
+}
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(`${version} (${commit()})`) },
   server: {
     port: 3000,
     // Same isolation headers as public/_headers, required for WASM threads.

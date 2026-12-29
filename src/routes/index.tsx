@@ -1,124 +1,54 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import type { Direction } from '../lib/models'
-import { createTranslator, type Translator } from '../lib/translator'
+import { LanguageSwitch } from '../components/LanguageSwitch'
+import { ModelCard } from '../components/ModelCard'
+import { TranslationCard } from '../components/TranslationCard'
+import { SettingsIcon, TranslateIcon } from '../components/icons'
+import { useApp } from '../lib/app-state'
 
 export const Route = createFileRoute('/')({ component: Home })
 
-type ModelStatus = 'checking' | 'missing' | 'downloading' | 'ready'
-
 function Home() {
-  const translator = useRef<Translator>(null)
-  const [status, setStatus] = useState<ModelStatus>('checking')
-  const [progress, setProgress] = useState(0)
-  const [offlineReady, setOfflineReady] = useState(false)
-  const [direction, setDirection] = useState<Direction>('en-pt')
-  const [text, setText] = useState('')
-  const [result, setResult] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const { status, modelError, target, draft, setDraft, busy, canTranslate, translate, ...app } =
+    useApp()
+  const { history } = app
+  const [expandedId, setExpandedId] = useState<string>()
+  const list = useRef<HTMLDivElement>(null)
+  const needsModel = status === 'missing' || status === 'downloading'
+  // While the model is missing, its card shows the model's errors.
+  const error = app.error || (needsModel ? '' : modelError)
 
+  // Bring a new translation into view.
+  const newestId = history?.[0]?.id
   useEffect(() => {
-    const t = createTranslator()
-    translator.current = t
-    t.isDownloaded().then(
-      (downloaded) => {
-        setStatus(downloaded ? 'ready' : 'missing')
-        if (downloaded) t.load('en-pt').catch(showError)
-      },
-      (e) => {
-        setStatus('missing')
-        showError(e)
-      },
-    )
-    return () => t.terminate()
-  }, [])
-
-  useEffect(() => {
-    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
-    navigator.serviceWorker.register('/sw.js').catch(showError)
-    navigator.serviceWorker.ready.then(() => setOfflineReady(true))
-  }, [])
-
-  function showError(e: unknown) {
-    setError(e instanceof Error ? e.message : String(e))
-  }
-
-  async function download() {
-    setError('')
-    setProgress(0)
-    setStatus('downloading')
-    // Best effort: asks the browser not to evict the models.
-    await navigator.storage?.persist?.().catch(() => false)
-    try {
-      await translator.current!.download(setProgress)
-      setStatus('ready')
-      await translator.current!.load(direction)
-    } catch (e) {
-      setStatus('missing')
-      showError(e)
-    }
-  }
-
-  async function remove() {
-    if (!confirm('Delete the downloaded models?')) return
-    setError('')
-    try {
-      await translator.current!.remove()
-      setStatus('missing')
-    } catch (e) {
-      showError(e)
-    }
-  }
-
-  function swap() {
-    const next = direction === 'en-pt' ? 'pt-en' : 'en-pt'
-    setDirection(next)
-    setText(result)
-    setResult('')
-    setError('')
-    // Load in the background so the next translation doesn't wait for it.
-    if (status === 'ready') translator.current!.load(next).catch(showError)
-  }
-
-  async function translate() {
-    if (busy || status !== 'ready' || !text.trim()) return
-    setBusy(true)
-    setError('')
-    setResult('')
-    try {
-      setResult(await translator.current!.translate(direction, text))
-    } catch (e) {
-      showError(e)
-    } finally {
-      setBusy(false)
-    }
-  }
+    list.current?.scrollTo({ top: 0 })
+  }, [newestId])
 
   return (
-    <main>
-      <h1>Fast Translate</h1>
+    <main className="screen">
+      <header>
+        <h1 className="visually-hidden">Fast Translate</h1>
+        <Link to="/settings" className="icon-button" aria-label="Settings">
+          <SettingsIcon />
+        </Link>
+      </header>
 
-      <section aria-label="Models">
-        {status === 'checking' && <p>Checking models…</p>}
-        {status === 'missing' && (
-          <button onClick={download}>Download models (about 240 MB)</button>
+      <div className="scroll" ref={list}>
+        {needsModel && <ModelCard />}
+        {history?.length === 0 && status === 'ready' && (
+          <p className="empty">Your translations will appear here.</p>
         )}
-        {status === 'downloading' && (
-          <p>
-            Downloading… {Math.round(progress * 100)}%
-            <progress value={progress} />
-          </p>
-        )}
-        {status === 'ready' && (
-          <p>
-            {offlineReady ? 'Ready offline' : 'Models ready'}{' '}
-            <button onClick={remove} disabled={busy}>
-              Delete models
-            </button>
-          </p>
-        )}
-      </section>
+        <ul className="history" aria-label="Translations" aria-live="polite">
+          {history?.map((entry) => (
+            <TranslationCard
+              key={entry.id}
+              entry={entry}
+              expanded={entry.id === expandedId}
+              onToggle={() => setExpandedId(entry.id === expandedId ? undefined : entry.id)}
+            />
+          ))}
+        </ul>
+      </div>
 
       <form
         onSubmit={(e) => {
@@ -126,18 +56,20 @@ function Home() {
           translate()
         }}
       >
-        <p>
-          <button type="button" onClick={swap} disabled={busy}>
-            {direction === 'en-pt' ? 'English → Português' : 'Português → English'} ⇄
-          </button>
-        </p>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <textarea
           aria-label="Text to translate"
-          rows={4}
-          value={text}
-          lang={direction === 'en-pt' ? 'en' : 'pt-BR'}
+          placeholder={target === 'pt' ? 'Type in English' : 'Type in Portuguese'}
+          rows={3}
+          value={draft}
+          readOnly={busy}
+          lang={target === 'pt' ? 'en' : 'pt-BR'}
           enterKeyHint="go"
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
@@ -145,18 +77,18 @@ function Home() {
             }
           }}
         />
-        <button type="submit" disabled={busy || status !== 'ready' || !text.trim()}>
-          {busy ? 'Translating…' : 'Translate'}
-        </button>
+        <div className="controls">
+          <LanguageSwitch />
+          <button
+            type="submit"
+            className="icon-button primary"
+            aria-label={busy ? 'Translating…' : 'Translate'}
+            disabled={!canTranslate}
+          >
+            {busy ? <span className="spinner" /> : <TranslateIcon />}
+          </button>
+        </div>
       </form>
-
-      {error && <p role="alert">{error}</p>}
-      <output lang={direction === 'en-pt' ? 'pt-BR' : 'en'}>{result}</output>
-      {result && (
-        <button onClick={() => navigator.clipboard.writeText(result).catch(showError)}>
-          Copy
-        </button>
-      )}
     </main>
   )
 }

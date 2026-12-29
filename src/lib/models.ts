@@ -1,3 +1,4 @@
+export type Language = 'en' | 'pt'
 export type Direction = 'en-pt' | 'pt-en'
 
 type Model = {
