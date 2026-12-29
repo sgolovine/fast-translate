@@ -375,6 +375,41 @@ section.card p:empty {
 .history:empty {
   display: none;
 }
+/* Swiping a card left scrolls its row sideways, to the Delete button. */
+.swipe-row {
+  display: flex;
+  /* Wider than the side padding, so the button starts off screen. */
+  gap: 1rem;
+  /* Reach the screen edges, and leave room for focus outlines. */
+  margin: -0.25rem -0.75rem;
+  padding: 0.25rem 0.75rem;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.75rem;
+  scrollbar-width: none;
+}
+.swipe-row::-webkit-scrollbar {
+  display: none;
+}
+.swipe-row > .card {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.swipe-delete {
+  flex-shrink: 0;
+  border-color: transparent;
+  border-radius: 1rem;
+  background: var(--danger);
+  color: var(--surface);
+  scroll-snap-align: end;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-row {
+    scroll-behavior: smooth;
+  }
+}
 .card-text {
   display: block;
   width: 100%;
