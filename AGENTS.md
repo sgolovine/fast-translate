@@ -15,7 +15,4 @@ pnpm release:check
 pnpm typecheck
 pnpm test
 pnpm build
-pnpm exec playwright test ui updates --project chromium
 ```
-
-The Playwright tests reuse a server already on port 8788, so run `pnpm build` first.

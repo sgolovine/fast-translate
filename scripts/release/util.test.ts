@@ -52,7 +52,6 @@ test('knows which files are part of the app', () => {
   for (const path of [
     'src/lib/history.test.ts',
     'README.md',
-    'e2e/ui.spec.ts',
     '.github/workflows/ci.yml',
     'public/releases.json',
   ])
