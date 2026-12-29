@@ -10,10 +10,7 @@ pnpm build
 pnpm preview    # serves the build like Cloudflare Pages, http://localhost:8788
 pnpm typecheck
 pnpm test       # unit tests
-pnpm test:e2e   # downloads the real models, then translates offline
 ```
-
-The e2e tests need `pnpm exec playwright install --with-deps chromium webkit`.
 
 ## Releases and deploys
 
