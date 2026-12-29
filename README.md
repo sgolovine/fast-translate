@@ -38,6 +38,10 @@ minutes. Once it has downloaded, a sheet at the bottom shows its notes with
 
 - Models come from Hugging Face on first download (about 240 MB), pinned to a
   revision in `src/lib/models.ts`.
+- The app detects which language you type from the word lists in
+  `src/lib/words.ts`, made by `scripts/build-words.mjs` from
+  [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
+  (CC BY-SA 4.0, which also covers that file).
 - `public/_headers` enables cross-origin isolation, which WASM threads require.
 - `vite.config.ts` swaps in the CPU-only ONNX runtime because the default binary
   is over Pages' 25 MiB file limit.
