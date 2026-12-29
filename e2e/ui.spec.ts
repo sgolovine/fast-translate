@@ -53,6 +53,35 @@ test('cards truncate, expand, swap languages and delete', async ({ page }) => {
   await expect(items).toHaveCount(1)
 })
 
+test('searches translations in both languages', async ({ page }) => {
+  const items = page.getByRole('list', { name: 'Translations' }).getByRole('listitem')
+  const search = page.getByRole('searchbox', { name: 'Search translations' })
+
+  await search.fill('dia')
+  await expect(items).toHaveCount(1)
+  await expect(items).toContainText('Good morning')
+  await search.fill('sentence')
+  await expect(items).toHaveCount(1)
+  await expect(items).toContainText(LONG_EN)
+  await search.fill('xyz')
+  await expect(items).toHaveCount(0)
+  await expect(page.getByText('No translations found.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(items).toHaveCount(2)
+  await expect(search).toBeFocused()
+})
+
+test('the header fits a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.getByRole('searchbox').fill('dia')
+  const settings = (await page.getByRole('link', { name: 'Settings' }).boundingBox())!
+  expect(settings.x + settings.width).toBeLessThanOrEqual(320 - 12)
+  const search = (await page.getByRole('searchbox').boundingBox())!
+  expect(search.x + search.width).toBeLessThan(settings.x)
+  expect(search.width).toBeGreaterThan(150)
+})
+
 test('checks for updates', async ({ page }) => {
   await page.goto('/settings')
   await expect(page.getByText(/Version \d+\.\d+\.\d+ \(\w+\)/)).toBeVisible()

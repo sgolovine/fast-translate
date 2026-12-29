@@ -81,10 +81,21 @@ header {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-height: 4rem;
   padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
 }
-header > .icon-button:last-child {
-  margin-left: auto;
+.brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.625rem;
+}
+.brand img {
+  border-radius: 0.625rem;
+}
+header .icon-button {
+  flex-shrink: 0;
 }
 .scroll {
   flex: 1;
@@ -94,7 +105,7 @@ header > .icon-button:last-child {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.25rem 0.75rem 0.75rem;
+  padding: 0.75rem;
 }
 /* Let cards overflow the scroller instead of shrinking to fit it. */
 .scroll > * {
@@ -116,8 +127,73 @@ form {
   color: var(--muted);
 }
 
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.search > svg {
+  position: absolute;
+  top: 12px;
+  left: 0.875rem;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.search input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 44px 0 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  appearance: none;
+}
+.search input:focus-visible {
+  outline-offset: -1px;
+}
+.search input::-webkit-search-cancel-button {
+  display: none; /* Not on every browser, so SearchBar has its own. */
+}
+.search button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+}
+.search button svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 30rem) {
+  /* The icon stands for the name, which stays there for screen readers. */
+  .brand h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (pointer: coarse) {
+  /* With the keyboard up, the results need the room. */
+  .screen:has(.search input:focus) form {
+    display: none;
+  }
+}
+
 /* Controls */
 button,
+input,
 textarea {
   font: inherit; /* At least 16px, or iOS Safari zooms in on focus. */
   color: inherit;
@@ -175,6 +251,7 @@ textarea {
 textarea:focus-visible {
   outline-offset: -1px; /* On the border, not in the gap to the controls. */
 }
+input::placeholder,
 textarea::placeholder {
   color: var(--muted);
   opacity: 1;
