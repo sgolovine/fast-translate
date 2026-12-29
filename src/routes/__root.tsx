@@ -1,5 +1,6 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { UpdatesProvider } from '../components/Updates'
 import { AppProvider } from '../lib/app-state'
 import '../styles.css'
 
@@ -52,7 +53,9 @@ function Root() {
       </head>
       <body>
         <AppProvider>
-          <Outlet />
+          <UpdatesProvider>
+            <Outlet />
+          </UpdatesProvider>
         </AppProvider>
         <Scripts />
       </body>

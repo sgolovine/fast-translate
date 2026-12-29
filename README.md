@@ -15,10 +15,24 @@ pnpm test:e2e   # downloads the real models, then translates offline
 
 The e2e tests need `pnpm exec playwright install --with-deps chromium webkit`.
 
-## Deploying to Cloudflare Pages
+## Releases and deploys
 
-Run `pnpm run deploy`, or connect the repository with build command `pnpm build`
-and output directory `dist/client`.
+Every merge to `main` that changes the app gets a version, a tag, an entry in
+[CHANGELOG.md](CHANGELOG.md) (from the commits) and one in
+`public/releases.json` (user notes, from the file each PR adds to
+`changelog/pending/`), then deploys to Cloudflare Pages. See
+[changelog/README.md](changelog/README.md); `pnpm release --dry-run` shows what
+comes next.
+
+`.github/workflows/deploy.yml` does this with the repository secrets
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (_Cloudflare Pages: Edit_),
+and creates the Pages project `fast-translate` on the first run. A push without
+a release, such as a docs change, doesn't deploy; run the workflow by hand to
+deploy anyway.
+
+The open app looks for a new version on resume, on reconnecting and every five
+minutes. Once it has downloaded, a sheet at the bottom shows its notes with
+**Update now** and **Later** (`src/components/Updates.tsx`).
 
 ## Good to know
 

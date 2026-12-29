@@ -308,3 +308,91 @@ section.card p:empty {
   gap: 0.5rem;
   padding: 0 1rem 0.75rem;
 }
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The update sheet. vaul slides it in and lets it be dragged down. */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 0 0 / 0.4);
+}
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 40rem;
+  max-height: calc(100dvh - 4rem);
+  margin: 0 auto;
+  padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom));
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--surface);
+  outline: none;
+}
+/* vaul fills the gap below a sheet dragged up with this. */
+.sheet::after {
+  background: var(--surface);
+}
+.sheet-handle {
+  flex-shrink: 0;
+  align-self: center;
+  width: 3rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--border);
+}
+.sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+.sheet-title img {
+  border-radius: 0.875rem;
+}
+.sheet-title h2 {
+  font-size: 1.25rem;
+}
+.versions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-variant-numeric: tabular-nums;
+}
+.versions svg {
+  width: 16px;
+  height: 16px;
+}
+.sheet-title h2 + div {
+  color: var(--muted);
+}
+.sheet-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sheet-notes h3 {
+  margin: 0 0 0.25rem;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.sheet-notes ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

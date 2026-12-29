@@ -1,0 +1,106 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      major:
+        description: Release the next major version (from main)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      deployments: write
+    steps:
+      # The branch's tip, not the commit that started the run: a rerun then builds
+      # the release it already made. The release needs every commit and tag.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      # changelog/README.md explains releases. A push with GITHUB_TOKEN starts no
+      # workflow, so the release commit doesn't deploy again.
+      - name: Release
+        id: release
+        if: github.ref == 'refs/heads/main'
+        env:
+          # a rerun must not make a second major version
+          MAJOR: ${{ inputs.major && github.run_attempt == 1 }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          flags=()
+          if [[ "$MAJOR" == "true" ]]; then flags+=(--major); fi
+          # main can move before the push: then work the release out again from its new tip
+          for attempt in 1 2 3; do
+            git fetch --tags origin main
+            git reset --hard origin/main
+            version="$(node scripts/release/release.ts "${flags[@]}")"
+            if [[ -z "$version" ]]; then exit 0; fi
+            git add --all changelog CHANGELOG.md package.json public/releases.json
+            git commit --message "chore(release): v$version"
+            if git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/v$version"; then
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::could not push the release"
+          exit 1
+      # Every build differs (it holds its commit), so deploying one
+      # offers everyone an update. Without a release there is nothing to offer:
+      # deploy then only by hand, or on a rerun, which may follow a failed deploy.
+      - name: Decide whether to deploy
+        id: deploy
+        env:
+          DUE: ${{ steps.release.outputs.version != '' || github.event_name == 'workflow_dispatch' || github.run_attempt > 1 }}
+        run: |
+          echo "due=$DUE" >> "$GITHUB_OUTPUT"
+          if [[ "$DUE" != "true" ]]; then echo "::notice::No release, so no deploy. Run the workflow by hand to deploy anyway."; fi
+      # again, in case main moved
+      - if: steps.deploy.outputs.due == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.deploy.outputs.due == 'true'
+        run: pnpm build
+      # Pages would serve a 404.html for unknown paths instead of the SPA shell index.html.
+      - name: Check the site
+        if: steps.deploy.outputs.due == 'true'
+        run: |
+          if [[ -e dist/client/404.html ]]; then
+            echo "::error::dist/client/404.html exists; Pages would serve it instead of index.html"
+            exit 1
+          fi
+      # Pages doesn't create the project by itself on a deploy.
+      - name: Create the Pages project if it is missing
+        if: steps.deploy.outputs.due == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          projects="$(pnpm exec wrangler pages project list --json)"
+          if ! jq -e 'any(.[]; .["Project Name"] == "fast-translate")' <<< "$projects" > /dev/null; then
+            pnpm exec wrangler pages project create fast-translate --production-branch=main
+          fi
+      - name: Deploy to Cloudflare Pages
+        if: steps.deploy.outputs.due == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/client --project-name=fast-translate --branch=${{ github.ref_name }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}

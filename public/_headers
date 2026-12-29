@@ -7,3 +7,7 @@
 
 /sw.js
   Cache-Control: no-cache
+
+# The update sheet reads the next version's notes from here.
+/releases.json
+  Cache-Control: no-cache
