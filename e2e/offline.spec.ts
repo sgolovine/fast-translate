@@ -35,8 +35,8 @@ test('downloads once, then translates both ways offline', async ({ page, context
 
   // The download keeps going while moving between pages.
   await page.getByRole('button', { name: /^Download/ }).click()
-  await page.getByRole('link', { name: 'Settings' }).click()
-  await expect(page.getByText('Downloading model…')).toBeVisible()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' }).getByText('Downloading model…')).toBeVisible()
   // Stop waiting as soon as either outcome appears.
   await expect(page.getByText('ready offline').or(page.getByRole('alert'))).toBeVisible({
     timeout: 4 * 60_000,
@@ -59,7 +59,7 @@ test('downloads once, then translates both ways offline', async ({ page, context
   await expect(cards(page)).toHaveCount(EN_PT.length + PT_EN.length)
   await expect(page.getByRole('button', { name: 'Portuguese to English' })).toBeVisible()
 
-  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Settings' }).click()
   page.on('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Clear model' }).click()
   await expect(page.getByRole('button', { name: /^Download/ })).toBeVisible()
