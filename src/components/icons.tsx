@@ -26,6 +26,12 @@ export const SettingsIcon = () => (
   </Icon>
 )
 
+export const BackIcon = () => (
+  <Icon>
+    <path d="m15 5-7 7 7 7" />
+  </Icon>
+)
+
 export const TranslateIcon = () => (
   <Icon>
     <path d="M12 19V5M5 12l7-7 7 7" />

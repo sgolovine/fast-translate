@@ -3,7 +3,6 @@
   /* Keep --background in sync with theme-color in __root.tsx. */
   --background: #f4f4f6;
   --surface: #ffffff;
-  --raised: #f0f0f3;
   --border: #d5d5db;
   --text: #18181b;
   --muted: #62626b;
@@ -16,7 +15,6 @@
   :root {
     --background: #121214;
     --surface: #1d1d21;
-  --raised: #2a2a30;
     --border: #3a3a41;
     --text: #f1f1f3;
     --muted: #a3a3ad;
@@ -65,7 +63,7 @@ h2 {
   color: var(--danger);
 }
 
-/* Layout: only .scroll scrolls, above the input area. */
+/* Layout: only .scroll scrolls, between the header and the input area. */
 .screen {
   /* The keyboard covers the bottom inset, so take its height off the inset. */
   --keyboard: max(0px, 100dvh - var(--visible-height, 100dvh));
@@ -79,6 +77,15 @@ h2 {
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     max(0px, env(safe-area-inset-bottom) - var(--keyboard)) env(safe-area-inset-left);
 }
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+header > .icon-button:last-child {
+  margin-left: auto;
+}
 .scroll {
   flex: 1;
   min-height: 0;
@@ -87,8 +94,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  /* The safe area already leaves room at the top of a phone. */
-  padding: max(0.25rem, 0.75rem - env(safe-area-inset-top)) 0.75rem 0.75rem;
+  padding: 0.25rem 0.75rem 0.75rem;
 }
 /* Let cards overflow the scroller instead of shrinking to fit it. */
 .scroll > * {
@@ -99,6 +105,11 @@ form {
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem 0.75rem;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 .empty {
   margin: auto;
@@ -152,122 +163,25 @@ button:active:not(:disabled, .card-text),
   background: var(--surface);
   color: var(--text);
 }
-progress {
-  width: 100%;
-  accent-color: var(--accent);
-}
-
-/* The composer: the text with its controls below, in one box. */
-.composer {
-  position: relative; /* The settings menu is placed from here. */
-  padding: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 1.5rem;
-  background: var(--surface);
-}
-.composer:has(textarea:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
-}
-.grow {
-  display: grid;
-}
-.grow > textarea,
-.grow::after {
-  grid-area: 1 / 1;
-  min-width: 0;
-  max-height: 8.9rem; /* 6 lines, then it scrolls. */
-  padding: 0.25rem 0.5rem;
-  border: 0;
-  font: inherit;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-.grow::after {
-  content: attr(data-text) ' ';
-  overflow: hidden;
-  visibility: hidden;
-}
 textarea {
   display: block;
   width: 100%;
-  background: none;
-  outline: none;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
   resize: none;
+}
+textarea:focus-visible {
+  outline-offset: -1px; /* On the border, not in the gap to the controls. */
 }
 textarea::placeholder {
   color: var(--muted);
   opacity: 1;
 }
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 0.5rem;
-}
-.controls > .icon-button {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-color: transparent;
-}
-.controls > .primary {
-  margin-left: auto;
-}
-
-/* The settings menu, above the composer. */
-.menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-}
-.menu {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 0;
-  z-index: 2;
-  width: min(18rem, 100%);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--raised);
-  box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 0.3);
-  outline: none;
-}
-.menu-info {
-  padding: 0.75rem 1rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.menu-info .error {
-  color: var(--danger);
-}
-.menu > button {
-  display: block;
+progress {
   width: 100%;
-  min-height: 48px;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: none;
-  text-align: left;
-}
-.menu > button:focus-visible {
-  outline-offset: -2px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .menu {
-    transform-origin: bottom left;
-    transition:
-      opacity 140ms var(--ease-out),
-      transform 140ms var(--ease-out);
-  }
-  @starting-style {
-    .menu {
-      opacity: 0;
-      transform: scale(0.96);
-    }
-  }
+  accent-color: var(--accent);
 }
 
 .switch {
@@ -275,23 +189,12 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 0;
+  min-height: 48px;
   padding: 0 0.875rem;
-  border-color: transparent;
   border-radius: 999px;
-  background: var(--raised);
   font-weight: 600;
 }
-/* Wide fonts on a narrow phone cut the words short, not push out the button beside them. */
-.switch-en,
-.switch-pt {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .switch-arrow {
-  flex-shrink: 0;
   /* Above the words, which pass behind it. */
   z-index: 1;
   display: grid;
@@ -319,16 +222,6 @@ textarea::placeholder {
 }
 [data-target='en'] .switch-pt {
   order: -1;
-}
-@media (max-width: 374px) {
-  .controls {
-    gap: 0;
-  }
-  .switch {
-    gap: 0.25rem;
-    padding: 0 0.5rem;
-    font-size: 0.875rem;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .switch {

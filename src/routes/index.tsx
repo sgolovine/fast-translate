@@ -1,10 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { LanguageSwitch } from '../components/LanguageSwitch'
 import { ModelCard } from '../components/ModelCard'
-import { SettingsMenu } from '../components/SettingsMenu'
 import { TranslationCard } from '../components/TranslationCard'
-import { TranslateIcon } from '../components/icons'
+import { SettingsIcon, TranslateIcon } from '../components/icons'
 import { useApp } from '../lib/app-state'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -27,7 +26,13 @@ function Home() {
 
   return (
     <main className="screen">
-      <h1 className="visually-hidden">Fast Translate</h1>
+      <header>
+        <h1 className="visually-hidden">Fast Translate</h1>
+        <Link to="/settings" className="icon-button" aria-label="Settings">
+          <SettingsIcon />
+        </Link>
+      </header>
+
       <div className="scroll" ref={list}>
         {needsModel && <ModelCard />}
         {history?.length === 0 && status === 'ready' && (
@@ -56,38 +61,32 @@ function Home() {
             {error}
           </p>
         )}
-        <div className="composer">
-          {/* The hidden copy of the text in ::after makes the box grow with it. */}
-          <div className="grow" data-text={draft}>
-            <textarea
-              aria-label="Text to translate"
-              placeholder={target === 'pt' ? 'Type in English' : 'Type in Portuguese'}
-              rows={2}
-              value={draft}
-              readOnly={busy}
-              lang={target === 'pt' ? 'en' : 'pt-BR'}
-              enterKeyHint="go"
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault()
-                  translate()
-                }
-              }}
-            />
-          </div>
-          <div className="controls">
-            <SettingsMenu />
-            <LanguageSwitch />
-            <button
-              type="submit"
-              className="icon-button primary"
-              aria-label={busy ? 'Translating…' : 'Translate'}
-              disabled={!canTranslate}
-            >
-              {busy ? <span className="spinner" /> : <TranslateIcon />}
-            </button>
-          </div>
+        <textarea
+          aria-label="Text to translate"
+          placeholder={target === 'pt' ? 'Type in English' : 'Type in Portuguese'}
+          rows={3}
+          value={draft}
+          readOnly={busy}
+          lang={target === 'pt' ? 'en' : 'pt-BR'}
+          enterKeyHint="go"
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault()
+              translate()
+            }
+          }}
+        />
+        <div className="controls">
+          <LanguageSwitch />
+          <button
+            type="submit"
+            className="icon-button primary"
+            aria-label={busy ? 'Translating…' : 'Translate'}
+            disabled={!canTranslate}
+          >
+            {busy ? <span className="spinner" /> : <TranslateIcon />}
+          </button>
         </div>
       </form>
     </main>

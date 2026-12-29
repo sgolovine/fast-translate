@@ -49,7 +49,7 @@ test('offers a new version, installs it and does not tell it twice', async ({ pa
   await page.getByRole('button', { name: 'Update now' }).click()
   await reloaded
   await absent(page)
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByText('Version 90.0.0')).toBeVisible()
   await page.getByRole('button', { name: "What's new" }).click()
   await expect(page.getByRole('dialog', { name: "What's new" })).toContainText(
@@ -66,7 +66,7 @@ test('Later puts off that version, not the next', async ({ page, site }) => {
   await absent(page)
 
   // Looking for it brings it back.
-  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Check for update' }).click()
   await expect(offer(page)).toContainText('90.0.0')
   await page.getByRole('button', { name: 'Later' }).click()
