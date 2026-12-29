@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-29",
+    "notes": {
+      "new": [
+        "Search your translations in English or Portuguese, even with letters or accents missing."
+      ],
+      "improved": [
+        "A new header keeps search and Settings at the top.",
+        "Settings has its own page again, instead of a menu in the text box."
+      ],
+      "fixed": []
+    }
+  },
+  {
     "version": "0.2.2",
     "date": "2026-12-29",
     "notes": {

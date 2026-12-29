@@ -2,6 +2,21 @@
 
 The technical changelog: every commit, by release. `pnpm release` writes it, so don't edit it by hand. What users read is in `public/releases.json`; see [changelog/README.md](changelog/README.md).
 
+## 0.3.0 (2026-12-29)
+
+### Features
+
+- feat(ui): add a header with translation search and settings (bbd5b41)
+- feat(search): match saved translations in both languages with fuzzysort (1da9186)
+
+### Fixes
+
+- revert(ui): move settings out of the composer and back to its page (ba6f6c4)
+
+### Tests
+
+- test(ui): cover the composer hiding during a phone search (653eb57)
+
 ## 0.2.2 (2026-12-29)
 
 ### Features
