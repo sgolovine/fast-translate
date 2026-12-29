@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-29",
+    "notes": {
+      "new": [
+        "Swipe a translation left to delete it."
+      ],
+      "improved": [],
+      "fixed": []
+    }
+  },
+  {
     "version": "0.4.1",
     "date": "2026-12-29",
     "notes": {
