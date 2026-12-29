@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.2.2",
+    "date": "2026-12-29",
+    "notes": {
+      "new": [],
+      "improved": [
+        "See more of your translations at once: the bar at the top is gone.",
+        "Settings is now a quick menu in the text box, next to the languages.",
+        "The text box grows as you type."
+      ],
+      "fixed": []
+    }
+  },
+  {
     "version": "0.2.1",
     "date": "2026-12-29",
     "notes": {
