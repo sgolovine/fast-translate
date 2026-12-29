@@ -128,3 +128,20 @@ test('stays above the keyboard when iOS pans the page', async ({ page, browserNa
   await setViewport('resize', 852, 24)
   expect(await bottom('.controls')).toBe(852 - 34 - 12)
 })
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 393, height: 852 } })
+
+  test('searching hides the composer until the keyboard closes', async ({ page }) => {
+    const composer = page.getByLabel('Text to translate')
+    const search = page.getByRole('searchbox')
+    await composer.fill('Hello')
+    await search.tap()
+    await expect(composer).toBeHidden()
+    await search.fill('dia')
+    await search.press('Enter')
+    await expect(composer).toBeVisible()
+    await expect(composer).toHaveValue('Hello')
+    await expect(search).toHaveValue('dia')
+  })
+})
