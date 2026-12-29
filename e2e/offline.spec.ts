@@ -18,13 +18,16 @@ const cards = (page: Page) => page.getByRole('list', { name: 'Translations' }).g
 async function check(page: Page, phrases: string[][]) {
   for (const [input, expected] of phrases) {
     const count = await cards(page).count()
-    await page.getByLabel('Text to translate').fill(input)
+    await page.getByRole('button', { name: /^Text to translate/ }).click()
+    const editor = page.getByRole('dialog', { name: 'Translate text' })
+    await editor.getByLabel('Text to translate').fill(input)
     const start = Date.now()
-    await page.getByRole('button', { name: 'Translate', exact: true }).click()
+    await editor.getByRole('button', { name: 'Translate', exact: true }).click()
     await expect(cards(page)).toHaveCount(count + 1)
     await expect.soft(cards(page).first().locator('.selected')).toHaveText(expected)
     await expect.soft(cards(page).first().locator('.other')).toHaveText(input)
-    await expect(page.getByLabel('Text to translate')).toHaveValue('')
+    await expect(editor).toBeHidden()
+    await expect(page.getByRole('button', { name: /^Text to translate/ })).toContainText('Type in')
     console.log(`${JSON.stringify(input)}: ${Date.now() - start} ms`)
   }
 }
