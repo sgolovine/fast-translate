@@ -65,3 +65,37 @@ test('checks for updates', async ({ page }) => {
   await page.getByRole('button', { name: 'Check for update' }).click()
   await expect(page.getByRole('alert')).toContainText("Couldn't check for updates")
 })
+
+test('stays above the keyboard when iOS pans the page', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Emulating the safe area needs CDP.')
+  await page.setViewportSize({ width: 393, height: 852 })
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } })
+  // Playwright has no on-screen keyboard, so fake the viewport iOS reports with one.
+  await page.addInitScript(() => {
+    const viewport = Object.assign(new EventTarget(), { scale: 1, height: 852, offsetTop: 0 })
+    Object.defineProperty(window, 'visualViewport', { value: viewport })
+  })
+  await page.reload()
+  const setViewport = (type: string, height: number, offsetTop: number) =>
+    page.evaluate(
+      ([type, height, offsetTop]) => {
+        Object.assign(window.visualViewport!, { height, offsetTop })
+        window.visualViewport!.dispatchEvent(new Event(type))
+      },
+      [type, height, offsetTop] as const,
+    )
+  const bottom = (selector: string) =>
+    page.locator(selector).evaluate((e) => e.getBoundingClientRect().bottom)
+
+  await page.getByLabel('Text to translate').focus()
+  await expect.poll(() => bottom('.controls')).toBe(852 - 34 - 12)
+  await setViewport('resize', 472, 0)
+  expect(await bottom('.controls')).toBe(472 - 12)
+  // The pan can come after the resize.
+  await setViewport('scroll', 472, 200)
+  expect(await bottom('.controls')).toBe(200 + 472 - 12)
+  // A stale offset must not move the app once the keyboard is closed.
+  await setViewport('resize', 852, 24)
+  expect(await bottom('.controls')).toBe(852 - 34 - 12)
+})

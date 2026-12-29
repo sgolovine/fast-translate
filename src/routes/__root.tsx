@@ -25,24 +25,36 @@ export const Route = createRootRoute({
   component: Root,
 })
 
-/** iOS overlays the keyboard on the page, so shrink the app to the visible part. */
-function useVisibleHeight() {
+/**
+ * iOS overlays the keyboard on the page and pans the page to the focused input, sometimes only
+ * after the resize. Keep the app exactly over the visible part.
+ */
+function useVisibleArea() {
   useEffect(() => {
     const viewport = window.visualViewport
     if (!viewport) return
-    function resize() {
+    function update() {
       if (viewport!.scale !== 1) return // Pinch zoom, not a keyboard.
-      document.documentElement.style.setProperty('--visible-height', `${viewport!.height}px`)
+      const root = document.documentElement
+      // iOS can leave a stale offset behind; never move further than the hidden part.
+      const hidden = Math.max(0, root.clientHeight - viewport!.height)
+      const top = Math.min(Math.max(0, viewport!.offsetTop), hidden)
+      root.style.setProperty('--visible-height', `${viewport!.height}px`)
+      root.style.setProperty('--visible-top', `${top}px`)
       window.scrollTo(0, 0)
     }
-    resize()
-    viewport.addEventListener('resize', resize)
-    return () => viewport.removeEventListener('resize', resize)
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    return () => {
+      viewport.removeEventListener('resize', update)
+      viewport.removeEventListener('scroll', update)
+    }
   }, [])
 }
 
 function Root() {
-  useVisibleHeight()
+  useVisibleArea()
   return (
     <html lang="en">
       <head>
