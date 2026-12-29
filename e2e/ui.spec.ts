@@ -108,9 +108,53 @@ test.describe('with a model', () => {
     await expect(editor(page)).toBeHidden()
     await expect(cards(page).first()).toContainText('ONE')
   })
+
+  test('follows the typed language once typing pauses', async ({ page }) => {
+    const direction = page.locator('.switch')
+    await expect(direction).toHaveAttribute('data-target', 'pt')
+    await textBox(page).click()
+    // Takes longer than the pause it waits for, so only the keystrokes hold it back.
+    await page.keyboard.type('tomar', { delay: 300 })
+    expect(await direction.getAttribute('data-target')).toBe('pt')
+    await expect(direction).toHaveAttribute('data-target', 'en')
+
+    await input(page).fill('work')
+    await expect(direction).toHaveAttribute('data-target', 'pt')
+    // Could be either language.
+    await input(page).fill('hospital')
+    await page.waitForTimeout(900)
+    await expect(direction).toHaveAttribute('data-target', 'pt')
+  })
+
+  test('detects the language when translating before a pause', async ({ page }) => {
+    await textBox(page).click()
+    await input(page).fill('tomar')
+    await input(page).press('Enter')
+    await expect(cards(page).first().locator('.other')).toHaveText('tomar')
+    await expect(cards(page).first().locator('.selected')).toHaveText('TOMAR')
+    await expect(cards(page).first().locator('.selected')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('.switch')).toHaveAttribute('data-target', 'en')
+  })
+
+  test('swapping by hand wins until the text is cleared', async ({ page }) => {
+    const direction = page.locator('.switch')
+    await textBox(page).click()
+    await input(page).fill('tomar')
+    await expect(direction).toHaveAttribute('data-target', 'en')
+    await page.getByRole('button', { name: 'Close' }).click()
+    await direction.click()
+    await textBox(page).click()
+    await page.keyboard.type(' banho')
+    await page.waitForTimeout(900)
+    await expect(direction).toHaveAttribute('data-target', 'pt')
+
+    await input(page).fill('')
+    await input(page).fill('tomar')
+    await expect(direction).toHaveAttribute('data-target', 'en')
+  })
 })
 
-test('cards truncate, expand, swap languages and delete', async ({ page }) => {
+test('cards truncate, expand, copy and delete', async ({ page }) => {
   const items = cards(page)
   const other = items.first().locator('.other')
   const clipped = () => other.evaluate((e) => e.scrollWidth > e.clientWidth)
@@ -121,7 +165,9 @@ test('cards truncate, expand, swap languages and delete', async ({ page }) => {
   expect(await clipped()).toBe(false)
 
   await page.getByRole('button', { name: 'English to Portuguese' }).click()
-  await expect(other).toHaveText(LONG_PT)
+  // Swapping the languages leaves the cards alone.
+  await expect(page.getByRole('button', { name: 'Portuguese to English' })).toBeVisible()
+  await expect(other).toHaveText(LONG_EN)
 
   // Opening another card closes the first.
   await items.last().locator('.card-text').click()
@@ -131,7 +177,7 @@ test('cards truncate, expand, swap languages and delete', async ({ page }) => {
   })
   await page.getByRole('button', { name: 'Copy' }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await page.title()).toBe('Good morning')
+  expect(await page.title()).toBe('Bom dia')
 
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(items).toHaveCount(1)
