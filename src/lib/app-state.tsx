@@ -108,8 +108,8 @@ function useAppState() {
     }
     const timer = setTimeout(detectTarget, DETECT_DELAY_MS)
     return () => clearTimeout(timer)
-    // Only typing restarts the wait. A swap in the meantime sets `swapped`.
-  }, [draft])
+    // Restarts with `target` too, or a stale one could look like a change and clear an error.
+  }, [draft, target])
 
   async function download() {
     setModelError('')

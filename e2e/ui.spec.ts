@@ -136,6 +136,18 @@ test.describe('with a model', () => {
     await expect(page.locator('.switch')).toHaveAttribute('data-target', 'en')
   })
 
+  test('a late detection keeps the error of a failed translation', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('target', 'en'))
+    await page.reload()
+    await expect(page.locator('.switch')).toHaveAttribute('data-target', 'en')
+    await textBox(page).click()
+    await input(page).fill('fail')
+    await input(page).press('Enter')
+    await expect(editor(page).getByRole('alert')).toHaveText('It failed.')
+    await page.waitForTimeout(900)
+    await expect(editor(page).getByRole('alert')).toHaveText('It failed.')
+  })
+
   test('swapping by hand wins until the text is cleared', async ({ page }) => {
     const direction = page.locator('.switch')
     await textBox(page).click()
